@@ -9,7 +9,7 @@ import {
   StickyNoteHeader,
 } from "@/components/custom/stickynote";
 import { Button } from "@/components/ui/button";
-import { getTodos } from "@/services/getTodos";
+import { deleteTodoById, getTodos } from "@/services/todo";
 
 export default async function page() {
   const todos = await getTodos();
@@ -26,16 +26,13 @@ export default async function page() {
                   <time>{new Date(todo.createdAt).toLocaleString()}</time>
                 </StickNoteDescription>
                 <StickyNoteAction>
-                  <form
-                    action={async () => {
-                      "use server";
-                      console.log(`delete ${todo.id}`);
-                    }}
-                  >
+                  <form action={deleteTodoById}>
                     <Button
+                      className="text-gray-400 focus:text-gray-800"
                       type="submit"
                       variant="ghost"
-                      className="text-gray-400 focus:text-gray-800"
+                      name="id"
+                      value={todo.id}
                     >
                       <X />
                     </Button>

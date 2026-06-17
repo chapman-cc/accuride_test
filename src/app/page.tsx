@@ -1,14 +1,5 @@
-import { getTodos } from "@/services/getTodos";
+import Link from "next/link";
 
 export default async function Home() {
-  const todos = await getTodos();
-  return (
-    <div>
-      <ul>
-        {todos.map((todo) => (
-          <li key={todo.id}>{todo.title}</li>
-        ))}
-      </ul>
-    </div>
-  );
+  return <div></div>;
 }

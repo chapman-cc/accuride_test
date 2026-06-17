@@ -13,6 +13,8 @@ export async function getTodos() {
           title
           stage
           slug
+          details{text}
+          createdAt
         }
       }`,
     }),

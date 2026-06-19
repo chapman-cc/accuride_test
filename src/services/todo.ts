@@ -1,40 +1,10 @@
+"use server";
+
 import { revalidateTag } from "next/cache";
-
-const graphQlRequestInit: RequestInit = {
-  method: "POST",
-  headers: {
-    "Content-Type": "application/json",
-    Accept: "application/json",
-    Authorization: `Bearer ${process.env.HYGRAPH_TOKEN}`,
-  },
-};
-
-export async function getTodos() {
-  const res = await fetch(process.env.HYGRAPH_API, {
-    ...graphQlRequestInit,
-    next: { tags: ["todos"] },
-    cache: "force-cache",
-    body: JSON.stringify({
-      query: `query Todo {
-        todos {
-          id
-          title
-          details{text}
-          createdAt
-        }
-      }`,
-    }),
-  });
-  if (!res.ok) {
-    throw new Error("Cannot fetch todos");
-  }
-  const json = await res.json();
-  return json.data.todos;
-}
+import { redirect } from "next/navigation";
+import { graphQlRequestInit } from "./utils";
 
 export async function deleteTodoById(formData: FormData) {
-  "use server";
-
   const res = await fetch(process.env.HYGRAPH_API, {
     ...graphQlRequestInit,
     body: JSON.stringify({
@@ -53,4 +23,61 @@ export async function deleteTodoById(formData: FormData) {
     throw new Error(json.errors.at(0).message);
   }
   revalidateTag("todos", "max");
+}
+
+export async function updateTodo(formData: FormData) {
+  const res = await fetch(process.env.HYGRAPH_API, {
+    ...graphQlRequestInit,
+    body: JSON.stringify({
+      query: `
+        mutation UpdateTodo($id: ID!, $title: String!, $details: String) {
+          updateTodo(data: {details: $details, title: $title}, where: {id: $id}) {
+            id
+          }
+        }
+      `,
+      variables: {
+        id: formData.get("id"),
+        title: formData.get("title"),
+        details: formData.get("details"),
+      },
+    }),
+  });
+  if (!res.ok) {
+    const json = await res.json();
+    throw new Error(json.errors.at(0).message);
+  }
+  revalidateTag("todos", "max");
+}
+
+export async function createTodo(formData: FormData) {
+  const res = await fetch(process.env.HYGRAPH_API, {
+    ...graphQlRequestInit,
+    body: JSON.stringify({
+      query: `
+        mutation CreateTodo($title: String!, $details: String) {
+          createTodo(data: {
+            title: $title
+            details: $details
+          }) {
+            id
+            title
+            details
+          }
+        }
+      `,
+      variables: {
+        title: formData.get("title"),
+        details: formData.get("details"),
+      },
+    }),
+  });
+  if (!res.ok) {
+    return res
+      .json()
+      .then((data) => data.errors.at(0).message)
+      .then((message) => new Error(message));
+  }
+  revalidateTag("todos", "max");
+  redirect("/todos");
 }

@@ -9,12 +9,13 @@ import {
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { StickyNoteCreateForm } from "./_components/form";
 
 export default async function page() {
   return (
     <div className="mx-auto p-4">
       <div className="md:w-xl">
-        <form action="">
+        <StickyNoteCreateForm>
           <StickyNote>
             <StickyNoteHeader>
               <StickNoteTitle>
@@ -40,7 +41,7 @@ export default async function page() {
               </Button>
             </StickyNoteFooter>
           </StickyNote>
-        </form>
+        </StickyNoteCreateForm>
       </div>
     </div>
   );

@@ -1,6 +1,11 @@
 import { Input } from "@base-ui/react/input";
 import { X } from "lucide-react";
 import {
+  ModeContent,
+  ModeContext,
+  ModeTrigger,
+} from "@/components/custom/sticknote-client";
+import {
   StickNoteDescription,
   StickNoteTitle,
   StickyNote,
@@ -9,7 +14,9 @@ import {
   StickyNoteHeader,
 } from "@/components/custom/stickynote";
 import { Button } from "@/components/ui/button";
-import { deleteTodoById, getTodos } from "@/services/todo";
+import { Textarea } from "@/components/ui/textarea";
+import { getTodos } from "@/services/getTodos";
+import { deleteTodoById, updateTodo } from "@/services/todo";
 
 export default async function page() {
   const todos = await getTodos();
@@ -19,34 +26,62 @@ export default async function page() {
         {todos.map((todo) => (
           <li key={todo.id}>
             <StickyNote>
-              <StickyNoteHeader>
-                <StickNoteTitle>{todo.title}</StickNoteTitle>
-                <StickNoteDescription>
-                  Created at:{" "}
-                  <time>{new Date(todo.createdAt).toLocaleString()}</time>
-                </StickNoteDescription>
-                <StickyNoteAction>
-                  <form action={deleteTodoById}>
-                    <Button
-                      className="text-gray-400 focus:text-gray-800"
-                      type="submit"
-                      variant="ghost"
-                      name="id"
-                      value={todo.id}
-                    >
-                      <X />
-                    </Button>
+              <ModeContext defaultMode="Normal">
+                <ModeContent showOnMode="Normal">
+                  <StickyNoteHeader>
+                    <StickNoteTitle>
+                      <ModeTrigger mode="Edit">{todo.title}</ModeTrigger>
+                    </StickNoteTitle>
+                    <StickNoteDescription>
+                      Created at:{" "}
+                      <time>{new Date(todo.createdAt).toLocaleString()}</time>
+                    </StickNoteDescription>
+                    <StickyNoteAction>
+                      <form action={deleteTodoById}>
+                        <Button
+                          className="text-gray-400 focus:text-gray-800"
+                          type="submit"
+                          variant="ghost"
+                          name="id"
+                          value={todo.id}
+                        >
+                          <X />
+                        </Button>
+                      </form>
+                    </StickyNoteAction>
+                  </StickyNoteHeader>
+                  <StickyNoteContent>
+                    <ModeTrigger mode="Edit">
+                      <p>{todo.details?.text}</p>
+                    </ModeTrigger>
+                  </StickyNoteContent>
+                </ModeContent>
+
+                <ModeContent showOnMode="Edit">
+                  <form action={updateTodo}>
+                    <StickyNoteHeader>
+                      <StickNoteTitle>
+                        <Input name="title" defaultValue={todo.title} />
+                      </StickNoteTitle>
+                      <StickNoteDescription>
+                        Created at:{" "}
+                        <time>{new Date(todo.createdAt).toLocaleString()}</time>
+                      </StickNoteDescription>
+                    </StickyNoteHeader>
+                    <StickyNoteContent>
+                      <Textarea
+                        name="details"
+                        defaultValue={todo.details?.text}
+                      />
+                      <Button type="submit" variant="outline">
+                        Update
+                      </Button>
+                      <ModeTrigger mode="Normal">Cancel</ModeTrigger>
+                    </StickyNoteContent>
+                    <Input hidden name="id" defaultValue={todo.id} />
                   </form>
-                </StickyNoteAction>
-              </StickyNoteHeader>
-              <StickyNoteContent>
-                <form action="">
-                  <Input defaultValue={todo.details?.text} />
-                  <Button type="submit" variant="outline" name="details">
-                    Update
-                  </Button>
-                </form>
-              </StickyNoteContent>
+                </ModeContent>
+              </ModeContext>
             </StickyNote>
           </li>
         ))}

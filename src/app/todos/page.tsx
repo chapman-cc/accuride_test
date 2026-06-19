@@ -52,7 +52,7 @@ export default async function page() {
                   </StickyNoteHeader>
                   <StickyNoteContent>
                     <ModeTrigger mode="Edit">
-                      <p>{todo.details?.text}</p>
+                      <p>{todo.details}</p>
                     </ModeTrigger>
                   </StickyNoteContent>
                 </ModeContent>
@@ -71,7 +71,7 @@ export default async function page() {
                     <StickyNoteContent>
                       <Textarea
                         name="details"
-                        defaultValue={todo.details?.text}
+                        defaultValue={todo.details ?? undefined}
                       />
                       <Button type="submit" variant="outline">
                         Update
